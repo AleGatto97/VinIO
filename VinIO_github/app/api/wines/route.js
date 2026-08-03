@@ -78,11 +78,15 @@ export async function GET(request) {
     const googleDriveFileId = process.env.GOOGLE_DRIVE_FILE_ID;
 
     if (googleDriveFileId) {
-      // Caso 3a: Lettura da Google Drive (Produzione)
-      const downloadUrl = `https://docs.google.com/uc?export=download&id=${googleDriveFileId}`;
-      const response = await fetch(downloadUrl);
+      // Caso 3a: Lettura da Google Sheets/Drive (Produzione)
+      // Supporta sia file Google Sheets nativi che file Excel (.xlsx) su Drive
+      const downloadUrl = `https://docs.google.com/spreadsheets/d/${googleDriveFileId}/export?format=xlsx`;
+      const response = await fetch(downloadUrl, {
+        headers: { "User-Agent": "Mozilla/5.0" },
+        redirect: "follow",
+      });
       if (!response.ok) {
-        throw new Error(`Errore di download da Google Drive: ${response.statusText}`);
+        throw new Error(`Errore di download da Google Drive: ${response.status} ${response.statusText}`);
       }
       const arrayBuffer = await response.arrayBuffer();
       workbook = xlsx.read(new Uint8Array(arrayBuffer), { type: "array" });
