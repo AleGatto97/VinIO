@@ -1,0 +1,204 @@
+@import 'tailwindcss';
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap');
+
+
+:root {
+  --background-dark: #0c0a0a;
+  --background-card: #181414;
+  --bordeaux-dark: #2d0408;
+  --bordeaux: #5c0612;
+  --bordeaux-light: #8e1022;
+  --gold: #c5a880;
+  --gold-light: #e6c594;
+  --gold-glow: rgba(197, 168, 128, 0.25);
+  --champagne: #f7f4eb;
+  --champagne-muted: #d5cfc1;
+  --charcoal: #1e1b1a;
+  --text-light: #f7f4eb;
+  --text-muted: #bdae9c;
+  
+  --font-outfit: 'Outfit', sans-serif;
+  --font-playfair: 'Playfair Display', serif;
+}
+
+* {
+  box-sizing: border-box;
+  padding: 0;
+  margin: 0;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  background-color: var(--background-dark);
+  color: var(--text-light);
+  font-family: var(--font-outfit);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--background-dark);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--bordeaux);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--bordeaux-light);
+}
+
+.cursive {
+  font-family: var(--font-playfair);
+  font-style: italic;
+}
+
+/* Background overlay with subtle grain and vignette */
+.bg-vignette {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: -1;
+  background: radial-gradient(circle, rgba(92,6,18,0.15) 0%, rgba(12,10,10,1) 85%);
+  pointer-events: none;
+}
+
+/* Glassmorphism utility */
+.glass-panel {
+  background: rgba(24, 20, 20, 0.6);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(197, 168, 128, 0.15);
+  border-radius: 12px;
+}
+
+/* Custom Premium Input styling */
+.wine-input {
+  background: rgba(12, 10, 10, 0.8);
+  border: 1px solid rgba(197, 168, 128, 0.3);
+  color: var(--text-light);
+  padding: 12px 16px;
+  border-radius: 8px;
+  font-family: var(--font-outfit);
+  font-size: 1rem;
+  transition: all 0.3s ease;
+  outline: none;
+}
+
+.wine-input:focus {
+  border-color: var(--gold);
+  box-shadow: 0 0 10px var(--gold-glow);
+}
+
+/* Premium Button styling */
+.wine-button-gold {
+  background: linear-gradient(135deg, #c5a880 0%, #a88d65 100%);
+  color: #12100e;
+  border: none;
+  padding: 12px 24px;
+  font-family: var(--font-outfit);
+  font-weight: 600;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+}
+
+.wine-button-gold:hover {
+  background: linear-gradient(135deg, #e6c594 0%, #c5a880 100%);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(197, 168, 128, 0.3);
+}
+
+.wine-button-gold:active {
+  transform: translateY(0);
+}
+
+/* Burgundy Button */
+.wine-button-bordeaux {
+  background: var(--bordeaux);
+  color: var(--text-light);
+  border: 1px solid var(--gold);
+  padding: 12px 24px;
+  font-family: var(--font-outfit);
+  font-weight: 500;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  letter-spacing: 0.5px;
+}
+
+.wine-button-bordeaux:hover {
+  background: var(--bordeaux-light);
+  border-color: var(--gold-light);
+  box-shadow: 0 0 12px rgba(142, 16, 34, 0.4);
+}
+
+/* Wine Label Style for Cards */
+.wine-label-card {
+  background: #fdfcf7; /* Textured paper-like champagne color */
+  border: 1px solid var(--gold);
+  border-radius: 6px;
+  padding: 24px;
+  color: #2b2321; /* Elegant dark charcoal/brown */
+  box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+  position: relative;
+  overflow: hidden;
+  transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+}
+
+/* Subtly show paper texture using a background image or CSS gradient */
+.wine-label-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(to right, rgba(0,0,0,0.02) 1px, transparent 1px),
+              linear-gradient(to bottom, rgba(0,0,0,0.02) 1px, transparent 1px);
+  background-size: 8px 8px;
+  pointer-events: none;
+  opacity: 0.5;
+}
+
+/* Gold border details inside the card label */
+.wine-label-card-inner-border {
+  border: 1px solid rgba(197, 168, 128, 0.4);
+  padding: 16px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  position: relative;
+}
+
+.wine-label-card:hover {
+  transform: translateY(-8px) scale(1.02);
+  box-shadow: 0 15px 35px rgba(197, 168, 128, 0.2);
+  border-color: var(--gold-light);
+}
+
+/* Fade-in and slide-up animations */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in-up {
+  animation: fadeInUp 0.6s cubic-bezier(0.165, 0.84, 0.44, 1) forwards;
+}
