@@ -5,6 +5,8 @@ import LoginScreen from "@/components/LoginScreen";
 import CategorySelector from "@/components/CategorySelector";
 import WineList from "@/components/WineList";
 import ItalyMap from "@/components/ItalyMap";
+import { BASE_PATH } from "@/lib/basePath";
+import { isAuthenticated as hasSavedAuth, clearAuth } from "@/lib/auth";
 
 export default function Home() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
@@ -20,11 +22,7 @@ export default function Home() {
   useEffect(() => {
     async function checkAuthStatus() {
       try {
-        const localAuth = localStorage.getItem("vinio_auth");
-        const res = await fetch("/api/auth");
-        const data = await res.json();
-
-        if (data.authenticated || localAuth === "authenticated") {
+        if (await hasSavedAuth()) {
           setIsAuthenticated(true);
           fetchWines();
         }
@@ -43,7 +41,9 @@ export default function Home() {
     setError(null);
 
     try {
-      const res = await fetch(`/api/wines${refresh ? "?refresh=true" : ""}`);
+      const res = await fetch(`${BASE_PATH}/wines.json${refresh ? `?t=${Date.now()}` : ""}`, {
+        cache: "no-cache",
+      });
       const result = await res.json();
 
       if (res.ok && result.data) {
@@ -55,7 +55,7 @@ export default function Home() {
     } catch (err) {
       console.error(err);
       setWineData({ rossi: [], bianchi: [], spumanti: [] });
-      setError("Impossibile connettersi al server per scaricare i dati");
+      setError("Impossibile scaricare i dati dei vini");
     } finally {
       setLoading(false);
       setIsRefreshing(false);
@@ -67,13 +67,8 @@ export default function Home() {
     fetchWines();
   };
 
-  const handleLogout = async () => {
-    try {
-      localStorage.removeItem("vinio_auth");
-      await fetch("/api/auth", { method: "DELETE" });
-    } catch (err) {
-      console.error(err);
-    }
+  const handleLogout = () => {
+    clearAuth();
     setIsAuthenticated(false);
     setSelectedCategory(null);
     setSelectedRegionMap(null);

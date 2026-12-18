@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Lock, Wine, Sparkles } from "lucide-react";
+import { checkPassword, saveAuth } from "@/lib/auth";
 
 export default function LoginScreen({ onLoginSuccess }) {
   const [password, setPassword] = useState("");
@@ -14,18 +15,8 @@ export default function LoginScreen({ onLoginSuccess }) {
     setError(false);
 
     try {
-      const res = await fetch("/api/auth", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ password }),
-      });
-
-      const data = await res.json();
-
-      if (res.ok && data.success) {
-        if (typeof window !== "undefined") {
-          localStorage.setItem("vinio_auth", "authenticated");
-        }
+      if (await checkPassword(password)) {
+        saveAuth();
         onLoginSuccess();
       } else {
         setError(true);
