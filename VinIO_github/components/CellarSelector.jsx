@@ -2,6 +2,7 @@
 
 import { LogOut, Wine, MapPin, Layers } from "lucide-react";
 import { CELLARS } from "@/lib/wines";
+import { BASE_PATH } from "@/lib/basePath";
 
 // Prima schermata dopo l'accesso: scelta tra le cantine (Firenze / Sanremo).
 export default function CellarSelector({ allData, onSelectCellar, onLogout }) {
@@ -11,8 +12,8 @@ export default function CellarSelector({ allData, onSelectCellar, onLogout }) {
   };
 
   const cellars = [
-    { key: "firenze", subtitle: "Rossi · Bianchi · Spumanti", color: "from-[#4a0e17] to-[#28070c]" },
-    { key: "sanremo", subtitle: "Rossi · Bianchi · Spumanti", color: "from-[#1c2a33] to-[#0e161b]" },
+    { key: "firenze", bgImage: "firenze-skyline.jpg", shade: "from-[#28070c]/70 via-[#28070c]/20", subtitle: "Rossi · Bianchi · Spumanti", color: "from-[#4a0e17] to-[#28070c]" },
+    { key: "sanremo", bgImage: "sanremo-palma.jpg", shade: "from-[#0e161b]/70 via-[#0e161b]/20", subtitle: "Rossi · Bianchi · Spumanti", color: "from-[#1c2a33] to-[#0e161b]" },
   ];
 
   return (
@@ -39,12 +40,12 @@ export default function CellarSelector({ allData, onSelectCellar, onLogout }) {
 
       <div className="text-center space-y-3 pt-4">
         <h1 className="font-serif-title text-3xl sm:text-5xl text-[#f7f4eb] tracking-tight leading-snug font-normal">
-          Quale cantina vuoi aprire?
+          Seleziona la cantina
         </h1>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-        {cellars.map(({ key, subtitle, color }) => {
+        {cellars.map(({ key, bgImage, shade, subtitle, color }) => {
           const count = countOf(key);
           return (
             <div
@@ -52,10 +53,15 @@ export default function CellarSelector({ allData, onSelectCellar, onLogout }) {
               onClick={() => onSelectCellar(key)}
               className={`group cursor-pointer rounded-2xl p-7 bg-gradient-to-b ${color} border border-[#c5a880]/20 group-hover:border-[#c5a880] hover:border-[#c5a880]/60 shadow-2xl transition-all duration-300 hover:-translate-y-2 hover:shadow-black/70 flex flex-col justify-between gap-8 relative overflow-hidden`}
             >
-              <MapPin
-                size={150}
-                className="absolute -bottom-8 -right-8 text-white/5 group-hover:text-white/10 transition-colors pointer-events-none"
-              />
+              {bgImage && (
+                <>
+                  <div
+                    className="absolute inset-0 bg-cover bg-right-bottom opacity-90 group-hover:opacity-100 transition-opacity pointer-events-none"
+                    style={{ backgroundImage: `url(${BASE_PATH}/${bgImage})` }}
+                  />
+                  <div className={`absolute inset-0 bg-gradient-to-r ${shade} to-transparent pointer-events-none`} />
+                </>
+              )}
               <div className="flex justify-between items-center relative z-10">
                 <div className="p-3 rounded-xl bg-black/40 border border-white/10 text-[#e6c594]">
                   <MapPin size={24} />

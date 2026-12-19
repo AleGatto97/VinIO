@@ -100,9 +100,7 @@ export default function CategorySelector({ wineData, cellarName, onChangeCellar,
       {/* Hero Welcome Text */}
       <div className="text-center space-y-4 max-w-3xl mx-auto pt-4">
         <h1 className="font-serif-title text-3xl sm:text-5xl text-[#f7f4eb] tracking-tight leading-snug font-normal">
-          <span className="block">Benvenuto nella Cantina di</span>
-          <span className="block font-light italic text-[#e6c594]">Alessio Gatto</span>
-          <span className="block text-sm sm:text-base uppercase tracking-[0.3em] text-[#c5a880] font-sans font-medium mt-3">{cellarName}</span>
+          Cantina di <span className="font-light italic text-[#e6c594]">{cellarName}</span>
         </h1>
         
         <p className="text-sm sm:text-base italic text-[#c5a880] font-serif max-w-2xl mx-auto leading-relaxed">
