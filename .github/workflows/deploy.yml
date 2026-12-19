@@ -38,6 +38,8 @@ jobs:
           NEXT_PUBLIC_BASE_PATH: ${{ steps.pages.outputs.base_path }}
           GOOGLE_DRIVE_FILE_ID: ${{ secrets.GOOGLE_DRIVE_FILE_ID }}
           NEXT_PUBLIC_PASSWORD_HASH: ${{ vars.PASSWORD_HASH }}
+          NEXT_PUBLIC_DRIVE_FILE_ID: ${{ vars.DRIVE_FILE_ID }}
+          NEXT_PUBLIC_DRIVE_API_KEY: ${{ vars.DRIVE_API_KEY }}
       - run: touch out/.nojekyll
       - uses: actions/upload-pages-artifact@v4
         with:

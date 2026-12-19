@@ -6,6 +6,7 @@ import CategorySelector from "@/components/CategorySelector";
 import WineList from "@/components/WineList";
 import ItalyMap from "@/components/ItalyMap";
 import { BASE_PATH } from "@/lib/basePath";
+import { DRIVE_FILE_ID, DRIVE_API_KEY, fetchWinesFromDrive } from "@/lib/wines";
 import { isAuthenticated as hasSavedAuth, clearAuth } from "@/lib/auth";
 
 export default function Home() {
@@ -40,6 +41,21 @@ export default function Home() {
     else setLoading(true);
     setError(null);
 
+    // 1) File aggiornato direttamente da Google Drive
+    if (DRIVE_FILE_ID && DRIVE_API_KEY) {
+      try {
+        const xlsx = await import("xlsx");
+        const data = await fetchWinesFromDrive(xlsx);
+        setWineData(data);
+        setLoading(false);
+        setIsRefreshing(false);
+        return;
+      } catch (err) {
+        console.warn("Drive non raggiungibile, uso la copia pubblicata:", err);
+      }
+    }
+
+    // 2) Copia di riserva generata all'ultima pubblicazione
     try {
       const res = await fetch(`${BASE_PATH}/wines.json${refresh ? `?t=${Date.now()}` : ""}`, {
         cache: "no-cache",
