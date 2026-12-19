@@ -7,6 +7,21 @@ export const SHEET_MAPPING = {
   spumanti: ["Spumanti", "spumanti", "Bollicine", "bollicine"],
 };
 
+// Le due cantine: ognuna ha i suoi fogli nel file Excel.
+export const CELLARS = {
+  firenze: { label: "Firenze", sheets: SHEET_MAPPING },
+  sanremo: {
+    label: "Sanremo",
+    sheets: {
+      rossi: ["Sanremo Rossi", "Sanremo rossi"],
+      bianchi: ["Sanremo Bianchi", "Sanremo bianchi"],
+      spumanti: ["Sanremo Spumanti", "Sanremo spumanti", "Sanremo Bollicine"],
+    },
+  },
+};
+
+export const emptyCellar = () => ({ rossi: [], bianchi: [], spumanti: [] });
+
 export const DRIVE_FILE_ID = (process.env.NEXT_PUBLIC_DRIVE_FILE_ID || "").trim();
 export const DRIVE_API_KEY = (process.env.NEXT_PUBLIC_DRIVE_API_KEY || "").trim();
 
@@ -85,14 +100,23 @@ export function hasExpectedSheets(workbook) {
   );
 }
 
-export function workbookToData(workbook, xlsx) {
-  const data = { rossi: [], bianchi: [], spumanti: [] };
-  for (const [category, names] of Object.entries(SHEET_MAPPING)) {
+function sheetsToData(workbook, xlsx, mapping) {
+  const data = emptyCellar();
+  for (const [category, names] of Object.entries(mapping)) {
     const name = names.find((n) => workbook.Sheets[n]);
     if (name) {
       const rows = xlsx.utils.sheet_to_json(workbook.Sheets[name]);
       data[category] = rows.map((row) => mapRow(row, category));
     }
+  }
+  return data;
+}
+
+// Restituisce { firenze: {rossi, bianchi, spumanti}, sanremo: {rossi, bianchi, spumanti} }
+export function workbookToData(workbook, xlsx) {
+  const data = {};
+  for (const [key, cellar] of Object.entries(CELLARS)) {
+    data[key] = sheetsToData(workbook, xlsx, cellar.sheets);
   }
   return data;
 }

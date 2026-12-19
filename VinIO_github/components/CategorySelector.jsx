@@ -1,8 +1,8 @@
 "use client";
 
-import { Grape, Flower, Sparkles, Globe, LogOut, Wine, Layers, MapPin } from "lucide-react";
+import { Grape, Flower, Sparkles, Globe, LogOut, Wine, Layers, MapPin, ArrowLeftRight } from "lucide-react";
 
-export default function CategorySelector({ wineData, onSelectCategory, onSelectMap, onLogout }) {
+export default function CategorySelector({ wineData, cellarName, onChangeCellar, onSelectCategory, onSelectMap, onLogout }) {
   const counts = {
     rossi: wineData.rossi?.length || 0,
     bianchi: wineData.bianchi?.length || 0,
@@ -77,16 +77,24 @@ export default function CategorySelector({ wineData, onSelectCategory, onSelectM
             <span className="text-[10px] font-semibold uppercase tracking-[0.25em] text-[#c5a880]">
               Collezione Privata
             </span>
-            <p className="text-xs text-[#bdae9c]">Gestione Cantina Vini</p>
+            <p className="text-xs text-[#bdae9c]">Cantina di {cellarName}</p>
           </div>
         </div>
 
+        <div className="flex items-center gap-2">
+        <button
+          onClick={onChangeCellar}
+          className="flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs uppercase tracking-widest font-medium bg-[#1e1919] hover:bg-[#2e2323] text-[#bdae9c] hover:text-[#f7f4eb] border border-[#c5a880]/20 hover:border-[#c5a880]/40 transition-all"
+        >
+          <ArrowLeftRight size={14} /> Cambia
+        </button>
         <button
           onClick={onLogout}
           className="flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs uppercase tracking-widest font-medium bg-[#1e1919] hover:bg-[#2e2323] text-[#bdae9c] hover:text-[#f7f4eb] border border-[#c5a880]/20 hover:border-[#c5a880]/40 transition-all"
         >
           <LogOut size={14} /> Esci
         </button>
+        </div>
       </div>
 
       {/* Hero Welcome Text */}
@@ -94,6 +102,7 @@ export default function CategorySelector({ wineData, onSelectCategory, onSelectM
         <h1 className="font-serif-title text-3xl sm:text-5xl text-[#f7f4eb] tracking-tight leading-snug font-normal">
           <span className="block">Benvenuto nella Cantina di</span>
           <span className="block font-light italic text-[#e6c594]">Alessio Gatto</span>
+          <span className="block text-sm sm:text-base uppercase tracking-[0.3em] text-[#c5a880] font-sans font-medium mt-3">{cellarName}</span>
         </h1>
         
         <p className="text-sm sm:text-base italic text-[#c5a880] font-serif max-w-2xl mx-auto leading-relaxed">

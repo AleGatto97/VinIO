@@ -5,14 +5,16 @@ import LoginScreen from "@/components/LoginScreen";
 import CategorySelector from "@/components/CategorySelector";
 import WineList from "@/components/WineList";
 import ItalyMap from "@/components/ItalyMap";
+import CellarSelector from "@/components/CellarSelector";
 import { BASE_PATH } from "@/lib/basePath";
-import { DRIVE_FILE_ID, DRIVE_API_KEY, fetchWinesFromDrive } from "@/lib/wines";
+import { DRIVE_FILE_ID, DRIVE_API_KEY, fetchWinesFromDrive, CELLARS, emptyCellar } from "@/lib/wines";
 import { isAuthenticated as hasSavedAuth, clearAuth } from "@/lib/auth";
 
 export default function Home() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [checkingAuth, setCheckingAuth] = useState(true);
-  const [wineData, setWineData] = useState(null);
+  const [allData, setAllData] = useState(null);
+  const [selectedCellar, setSelectedCellar] = useState(null);
   const [selectedCategory, setSelectedCategory] = useState(null);
   const [selectedRegionMap, setSelectedRegionMap] = useState(null);
   const [showMap, setShowMap] = useState(false);
@@ -46,7 +48,7 @@ export default function Home() {
       try {
         const xlsx = await import("xlsx");
         const data = await fetchWinesFromDrive(xlsx);
-        setWineData(data);
+        setAllData(data);
         setLoading(false);
         setIsRefreshing(false);
         return;
@@ -63,14 +65,14 @@ export default function Home() {
       const result = await res.json();
 
       if (res.ok && result.data) {
-        setWineData(result.data);
+        setAllData(result.data);
       } else {
-        setWineData({ rossi: [], bianchi: [], spumanti: [] });
+        setAllData(null);
         setError(result.error || "Errore nel caricamento del file vini");
       }
     } catch (err) {
       console.error(err);
-      setWineData({ rossi: [], bianchi: [], spumanti: [] });
+      setAllData(null);
       setError("Impossibile scaricare i dati dei vini");
     } finally {
       setLoading(false);
@@ -86,10 +88,11 @@ export default function Home() {
   const handleLogout = () => {
     clearAuth();
     setIsAuthenticated(false);
+    setSelectedCellar(null);
     setSelectedCategory(null);
     setSelectedRegionMap(null);
     setShowMap(false);
-    setWineData(null);
+    setAllData(null);
   };
 
   const handleSelectRegionFromMap = (regionName) => {
@@ -125,6 +128,29 @@ export default function Home() {
     );
   }
 
+  const handleChangeCellar = () => {
+    setSelectedCellar(null);
+    setSelectedCategory(null);
+    setSelectedRegionMap(null);
+    setShowMap(false);
+  };
+
+  if (!selectedCellar) {
+    return (
+      <main className="min-h-screen bg-[#0f0d0d]">
+        <CellarSelector
+          allData={allData}
+          onSelectCellar={(key) => setSelectedCellar(key)}
+          onLogout={handleLogout}
+        />
+      </main>
+    );
+  }
+
+  // Dati della sola cantina scelta (Firenze o Sanremo)
+  const wineData = allData?.[selectedCellar] || emptyCellar();
+  const cellarName = CELLARS[selectedCellar]?.label || "";
+
   // Tutti i vini uniti per la ricerca su Mappa
   const allWinesCombined = wineData
     ? [...(wineData.rossi || []), ...(wineData.bianchi || []), ...(wineData.spumanti || [])]
@@ -134,14 +160,15 @@ export default function Home() {
     <main className="min-h-screen bg-[#0f0d0d]">
       {showMap ? (
         <ItalyMap
-          wineData={wineData || { rossi: [], bianchi: [], spumanti: [] }}
+          wineData={wineData}
+          cellarName={cellarName}
           onSelectRegion={handleSelectRegionFromMap}
           onBack={() => setShowMap(false)}
         />
       ) : selectedRegionMap ? (
         <WineList
           wines={allWinesCombined.filter((w) => (w.region || "").toLowerCase().includes(selectedRegionMap.toLowerCase()))}
-          categoryTitle={`Vini della Regione: ${selectedRegionMap}`}
+          categoryTitle={`Vini della Regione: ${selectedRegionMap} · ${cellarName}`}
           onBack={() => {
             setSelectedRegionMap(null);
             setShowMap(true);
@@ -149,23 +176,25 @@ export default function Home() {
           onRefresh={() => fetchWines(true)}
           isRefreshing={isRefreshing}
         />
-      ) : selectedCategory && wineData ? (
+      ) : selectedCategory ? (
         <WineList
           wines={wineData[selectedCategory] || []}
-          categoryTitle={
+          categoryTitle={`${
             selectedCategory === "rossi"
               ? "Vini Rossi"
               : selectedCategory === "bianchi"
               ? "Vini Bianchi"
               : "Vini Spumanti"
-          }
+          } · ${cellarName}`}
           onBack={() => setSelectedCategory(null)}
           onRefresh={() => fetchWines(true)}
           isRefreshing={isRefreshing}
         />
       ) : (
         <CategorySelector
-          wineData={wineData || { rossi: [], bianchi: [], spumanti: [] }}
+          wineData={wineData}
+          cellarName={cellarName}
+          onChangeCellar={handleChangeCellar}
           onSelectCategory={(cat) => setSelectedCategory(cat)}
           onSelectMap={() => setShowMap(true)}
           onLogout={handleLogout}

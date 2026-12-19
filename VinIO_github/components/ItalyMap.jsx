@@ -50,7 +50,7 @@ function matchRegionFromWine(region) {
   return null;
 }
 
-export default function ItalyMap({ wineData, onSelectRegion, onBack }) {
+export default function ItalyMap({ wineData, cellarName, onSelectRegion, onBack }) {
   const [hoveredRegion, setHoveredRegion] = useState(null);
 
   const regionStats = useMemo(() => {
@@ -86,7 +86,7 @@ export default function ItalyMap({ wineData, onSelectRegion, onBack }) {
         </button>
         <div>
           <h1 className="font-serif-title text-3xl sm:text-4xl text-[#f7f4eb] tracking-wide">
-            Mappa della Cantina — Italia
+            Mappa della Cantina di {cellarName}
           </h1>
           <p className="text-xs text-[#bdae9c] mt-1 font-light">
             Clicca su una regione illuminata per esplorare le etichette
